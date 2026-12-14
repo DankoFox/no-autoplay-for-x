@@ -73,7 +73,9 @@ and **Settings → Remote debugging via USB** in Firefox, then connect via USB.
 | --- | --- |
 | `manifest.json` | Extension manifest (MV3) |
 | `content.js` | The autoplay blocker |
-| `icon.svg` | Icon |
+| `icon.svg` | Icon (play button behind jail bars) |
+| `store/icon-512.png` | 512×512 PNG for the AMO listing (not shipped in the add-on) |
+| `web-ext-config.mjs` | Excludes dev-only files from `web-ext build` |
 | `LICENSE` | CC BY-NC-SA 4.0 + attribution |
 | `AGENTS.md` | Guidance for AI coding agents |
 

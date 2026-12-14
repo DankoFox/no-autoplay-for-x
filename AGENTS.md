@@ -85,7 +85,14 @@ swipe entirely (toggle with `BLOCK_VIDEO_SWIPE`).
 
 - `manifest.json` — MV3 manifest.
 - `content.js`  — the autoplay blocker.
-- `icon.svg`    — icon (play button behind jail bars).
+- `icon.svg`    — icon (play button behind jail bars). 2048x2048 viewBox,
+  near-black `#0f161b`, light `#e1e7eb`, red play `#fe1d56`.
+- `twitter_new_svg.svg` — raw output from the SVG generator; kept for
+  provenance, NOT shipped.
+- `store/icon-512.png` — 512x512 PNG for the AMO listing icon (uploaded
+  separately, NOT shipped).
+- `web-ext-config.mjs` — `ignoreFiles` list keeping dev-only files out of the
+  package.
 - `LICENSE`     — CC BY-NC-SA 4.0 pointer + attribution.
 - `README.md`   — user-facing documentation.
 - `.gitignore`  — ignores `node_modules/`, web-ext artifacts, `*.xpi`.
@@ -146,6 +153,13 @@ approval on `pointerup`/`touchend`/`click` only. Verify on a real device.
   imperative message (`Add ...`, `Fix ...`).
 - `node --check content.js` — validate JS syntax.
 - `npx web-ext lint` — validate manifest + Android compatibility.
+- `npx web-ext build` — package; `web-ext-config.mjs` keeps `store/`,
+  `AGENTS.md`, and `twitter_new_svg.svg` out of the XPI. A correct package has
+  exactly 5 files: `manifest.json`, `content.js`, `icon.svg`, `README.md`,
+  `LICENSE`.
+- After editing `icon.svg`, regenerate the listing PNG:
+  `rsvg-convert -w 512 -h 512 icon.svg -o store/icon-512.png` (also handy for a
+  quick visual check: `rsvg-convert -w 96 -h 96 icon.svg -o /tmp/icon-96.png`).
 - `npx web-ext run` (desktop) / `npx web-ext run -t firefox-android ...`
   (Android) — hot-reload while iterating.
 - The content script is guarded against double injection
