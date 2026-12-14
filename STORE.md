@@ -98,6 +98,13 @@ Behavior summary:
 
 Nothing is collected, transmitted, or persisted. The only permissions used are
 host permissions for *.x.com and *.twitter.com.
+
+On the validation warnings about data_collection_permissions and
+strict_min_version: that key is only recognized by Firefox 140+ (desktop) and
+142+ (Android), but AMO requires it for new submissions. On Firefox 128-139 it
+is ignored, so the add-on still works on the versions we declare support for.
+We intentionally keep strict_min_version at 128 to stay available to older
+devices rather than raising it to silence these warnings.
 ```
 
 ## Am I sure about Android?
