@@ -19,6 +19,8 @@ Works on **Firefox for Android** and desktop Firefox (**128+**).
   next video.
 - **No swipe-to-next** — swiping up/down in the fullscreen player no longer
   jumps to another video.
+- **Auto-exit the player** — when a fullscreen video ends, the player closes
+  and returns you to the timeline.
 - **Read threads in peace** — text stays static, no motion hijacking your
   attention.
 

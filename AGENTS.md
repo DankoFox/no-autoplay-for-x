@@ -20,6 +20,8 @@ Implemented:
   so X does not jump to the next video.
 - Disable swipe-to-next — the immersive media viewer's vertical scroll-snap
   container (`[data-testid="vss-scroll-view"]`) is made non-scrollable.
+- Auto-exit the player — when a video ends in the media viewer, its back button
+  is clicked to close the viewer and return to the timeline.
 
 Planned:
 - Possibly a settings/options UI (currently the extension is always-on; there
@@ -63,6 +65,12 @@ registers a capture-phase `ended` listener on `document` that calls
 `event.stopImmediatePropagation()`, so X's handlers never fire and the advance
 never happens. Trade-off: X's "replay" overlay may also be suppressed; the
 video freezes on its last frame and can still be replayed by tapping it.
+
+With `AUTO_EXIT_PLAYER` enabled, the same `ended` handler also closes the media
+viewer by clicking its back button (`[data-testid^="immersive-tweet-back-button"]`).
+The button only exists inside the media viewer, so inline timeline videos are
+unaffected. This replaces the "freeze on last frame" behavior with an automatic
+return to the timeline.
 
 ### How swipe-to-next is disabled
 

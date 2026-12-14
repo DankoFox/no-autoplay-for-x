@@ -20,6 +20,7 @@
     const GRACE_MS = 800;     // tap -> play() handoff window (short)
     const FALLBACK_MS = 100;  // short global window for unresolved targets
     const BLOCK_VIDEO_SWIPE = true; // disable the immersive player's swipe-to-next
+    const AUTO_EXIT_PLAYER = true;  // exit the media viewer when a video ends
 
     // Disable X's vertical swipe-to-next in the immersive media viewer. It is a
     // scroll-snap container ([data-testid="vss-scroll-view"]); neutralizing its
@@ -148,16 +149,15 @@
         el.pause();
     }, true);
 
-    // When a video finishes, end its session AND stop the `ended` event from
-    // reaching X's own handlers. X listens for `ended` (via React's delegated
-    // root listener or a native listener on the element) to auto-advance to
-    // the next video; running in the capture phase and calling
-    // stopImmediatePropagation() prevents that advance entirely.
+    // When a video finishes: end its session, stop the `ended` event from
+    // reaching X's own handlers (so X can't auto-advance to the next video),
+    // and optionally auto-exit the media viewer back to the timeline.
     document.addEventListener('ended', function (event) {
         const el = event.target;
         if (!(el instanceof HTMLMediaElement)) return;
         session.delete(el);
         event.stopImmediatePropagation();
+        if (AUTO_EXIT_PLAYER) exitMediaViewer();
     }, true);
 
     function injectScrollBlockStyles() {
@@ -169,6 +169,16 @@
                 'touch-action:none !important;' +
                 'scroll-snap-type:none !important;}';
             (document.head || document.documentElement).appendChild(style);
+        } catch (e) { /* ignore */ }
+    }
+
+    // Close X's immersive media viewer by clicking its back button. Only fires
+    // when the viewer is actually open (the button only exists there), so
+    // inline timeline videos are unaffected.
+    function exitMediaViewer() {
+        try {
+            const back = document.querySelector('[data-testid^="immersive-tweet-back-button"]');
+            if (back) back.click();
         } catch (e) { /* ignore */ }
     }
 
