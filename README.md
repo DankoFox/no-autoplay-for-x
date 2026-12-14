@@ -1,8 +1,9 @@
-# X Autoplay Blocker
+# No Autoplay for X
 
 A Firefox extension (Manifest V3) that stops X (Twitter) from autoplaying
-videos and auto-advancing to the next video, so your timeline stays calm and
-you watch only what you actually tap.
+videos, auto-advancing to the next video, and swiping between videos in the
+fullscreen player — so your timeline stays calm and you watch only what you
+actually tap.
 
 Works on **Firefox for Android** and desktop Firefox (**128+**).
 
@@ -75,6 +76,12 @@ and **Settings → Remote debugging via USB** in Firefox, then connect via USB.
 | `icon.svg` | Icon |
 | `LICENSE` | CC BY-NC-SA 4.0 + attribution |
 | `AGENTS.md` | Guidance for AI coding agents |
+
+## Privacy
+
+No data collection, no telemetry, no network requests, no injected ads. The
+extension only runs on x.com / twitter.com and does not read or store your
+account data.
 
 ## License
 

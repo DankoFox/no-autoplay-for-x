@@ -128,6 +128,8 @@ Test checklist:
 - [ ] Tap resumes a paused video.
 - [ ] Scroll gesture starting on a video does not unlock it.
 - [ ] Video ends -> does NOT auto-advance to the next video.
+- [ ] Swiping in the fullscreen player does not change videos.
+- [ ] Video ends in the fullscreen player -> player closes on its own.
 - [ ] Text threads stay static.
 
 ### Tuning the mobile heuristic
@@ -153,8 +155,9 @@ approval on `pointerup`/`touchend`/`click` only. Verify on a real device.
 ## Publish (AMO)
 
 Before submitting:
-1. Set a unique `gecko.id` you control (currently a placeholder).
-2. Pick a distinct display name so it is not confused with the original.
+1. `gecko.id` is `no-autoplay-for-x@dankofox` (permanent — AMO will not let you
+   change it after the first upload).
+2. Display name is "No Autoplay for X" (distinct from the original's name).
 3. Keep the CC BY-NC-SA 4.0 license + attribution to UrCatness.
 
 Then:

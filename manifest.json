@@ -1,8 +1,8 @@
 {
   "manifest_version": 3,
-  "name": "X Autoplay Blocker",
+  "name": "No Autoplay for X",
   "version": "1.0",
-  "description": "Prevents video autoplay on X (Twitter) by requiring a user tap or click to start playback. Based on 'X com disable autoplay' by UrCatness (CC BY-NC-SA 4.0).",
+  "description": "Stops video autoplay and auto-advance on X (Twitter): videos play only when tapped, the player no longer swipes to the next video, and it closes when a video ends. Based on 'X com disable autoplay' by UrCatness (CC BY-NC-SA 4.0).",
   "icons": {
     "48": "icon.svg",
     "96": "icon.svg",
@@ -27,7 +27,7 @@
   ],
   "browser_specific_settings": {
     "gecko": {
-      "id": "x-autoplay-blocker@danko",
+      "id": "no-autoplay-for-x@dankofox",
       "strict_min_version": "128.0",
       "data_collection_permissions": {
         "required": [

@@ -1,5 +1,5 @@
 /*
- * X Autoplay Blocker — content script (MAIN world).
+ * No Autoplay for X — content script (MAIN world).
  *
  * Blocks programmatic video/audio autoplay on x.com / twitter.com by
  * monkey-patching HTMLMediaElement.prototype.play() and pausing any media that
@@ -124,7 +124,7 @@
 
         if (!ok) {
             return Promise.reject(
-                new DOMException('Autoplay blocked by X Autoplay Blocker.', 'NotAllowedError')
+                new DOMException('Autoplay blocked by No Autoplay for X.', 'NotAllowedError')
             );
         }
 
