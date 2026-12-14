@@ -19,6 +19,12 @@
     // Tuning knobs.
     const GRACE_MS = 800;     // tap -> play() handoff window (short)
     const FALLBACK_MS = 100;  // short global window for unresolved targets
+    const BLOCK_VIDEO_SWIPE = true; // disable the immersive player's swipe-to-next
+
+    // Disable X's vertical swipe-to-next in the immersive media viewer. It is a
+    // scroll-snap container ([data-testid="vss-scroll-view"]); neutralizing its
+    // scrollability keeps the user on the video they opened.
+    if (BLOCK_VIDEO_SWIPE) injectScrollBlockStyles();
 
     const nativePlay = HTMLMediaElement.prototype.play;
 
@@ -153,6 +159,18 @@
         session.delete(el);
         event.stopImmediatePropagation();
     }, true);
+
+    function injectScrollBlockStyles() {
+        try {
+            const style = document.createElement('style');
+            style.id = '__x-autoplay-blocker-scroll-block';
+            style.textContent = '[data-testid="vss-scroll-view"]{' +
+                'overflow:hidden !important;' +
+                'touch-action:none !important;' +
+                'scroll-snap-type:none !important;}';
+            (document.head || document.documentElement).appendChild(style);
+        } catch (e) { /* ignore */ }
+    }
 
     // Defense in depth: neutralize the `autoplay` attribute on media elements
     // the site adds dynamically.

@@ -18,9 +18,10 @@ Implemented:
 - Tap-to-play / tap-to-resume — per-video approval + coordinate hit-testing.
 - Block auto-advance — the `ended` event is stopped before X's handlers see it,
   so X does not jump to the next video.
+- Disable swipe-to-next — the immersive media viewer's vertical scroll-snap
+  container (`[data-testid="vss-scroll-view"]`) is made non-scrollable.
 
 Planned:
-- Disable X's "video scroll" (swipe / auto-scroll to the next video).
 - Possibly a settings/options UI (currently the extension is always-on; there
   is no popup or options page).
 
@@ -63,6 +64,15 @@ registers a capture-phase `ended` listener on `document` that calls
 never happens. Trade-off: X's "replay" overlay may also be suppressed; the
 video freezes on its last frame and can still be replayed by tapping it.
 
+### How swipe-to-next is disabled
+
+X's immersive media viewer stacks videos vertically inside a scroll-snap
+container with `data-testid="vss-scroll-view"` (`scroll-snap-type: y mandatory`).
+Swiping up/down scrolls this container to snap to the next/previous video.
+`injectScrollBlockStyles()` injects a `<style>` that sets `overflow: hidden`,
+`touch-action: none`, and `scroll-snap-type: none` on it, which disables the
+swipe entirely (toggle with `BLOCK_VIDEO_SWIPE`).
+
 ## Files
 
 - `manifest.json` — MV3 manifest.
@@ -87,6 +97,9 @@ video freezes on its last frame and can still be replayed by tapping it.
 - Do NOT add an ancestor-walk that approves any container holding a video — it
   causes false positives (e.g. tapping a tweet's Reply button would unlock that
   tweet's video). Prefer `closest('video')` + coordinate hit-testing.
+- The swipe-block depends on X's internal `data-testid="vss-scroll-view"`
+  selector. If X renames it, swipe-to-next silently returns — update the
+  selector in `injectScrollBlockStyles()`.
 
 ## Test (Firefox for Android)
 

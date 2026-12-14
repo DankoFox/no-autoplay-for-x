@@ -17,13 +17,13 @@ Works on **Firefox for Android** and desktop Firefox (**128+**).
   tapping again resumes.
 - **No auto-advance** — when a video ends, it stops. X does not jump to the
   next video.
+- **No swipe-to-next** — swiping up/down in the fullscreen player no longer
+  jumps to another video.
 - **Read threads in peace** — text stays static, no motion hijacking your
   attention.
 
 ### Planned
 
-- **Disable video scroll** — stop X's swipe / auto-scroll to the next video
-  ("video scroll") behavior entirely.
 - More to come (e.g. an options/settings toggle).
 
 ## Install
