@@ -6,9 +6,23 @@ Guidance for AI coding agents working in this repository.
 
 A Firefox WebExtension (Manifest V3) that disables video autoplay on X
 (x.com / twitter.com) by monkey-patching `HTMLMediaElement.prototype.play()`
-so videos only play when the user actually taps/clicks them.
+so videos only play when the user actually taps/clicks them. It also stops X
+from auto-advancing to the next video once one ends.
 
 Targets Firefox for Android (and desktop), Firefox 128+.
+
+## Features & roadmap
+
+Implemented:
+- Block timeline autoplay — videos only play on tap.
+- Tap-to-play / tap-to-resume — per-video approval + coordinate hit-testing.
+- Block auto-advance — the `ended` event is stopped before X's handlers see it,
+  so X does not jump to the next video.
+
+Planned:
+- Disable X's "video scroll" (swipe / auto-scroll to the next video).
+- Possibly a settings/options UI (currently the extension is always-on; there
+  is no popup or options page).
 
 ## Architecture
 
@@ -40,12 +54,23 @@ Targets Firefox for Android (and desktop), Firefox 128+.
    clears the session, stops X from auto-advancing to the next video once one
    ends.
 
+### How auto-advance is stopped
+
+X listens for the video `ended` event (via React's delegated root listener or a
+native element listener) to trigger the "next video" advance. `content.js`
+registers a capture-phase `ended` listener on `document` that calls
+`event.stopImmediatePropagation()`, so X's handlers never fire and the advance
+never happens. Trade-off: X's "replay" overlay may also be suppressed; the
+video freezes on its last frame and can still be replayed by tapping it.
+
 ## Files
 
 - `manifest.json` — MV3 manifest.
 - `content.js`  — the autoplay blocker.
 - `icon.svg`    — icon (play button behind jail bars).
 - `LICENSE`     — CC BY-NC-SA 4.0 pointer + attribution.
+- `README.md`   — user-facing documentation.
+- `.gitignore`  — ignores `node_modules/`, web-ext artifacts, `*.xpi`.
 
 ## Critical constraints / gotchas
 
@@ -81,6 +106,7 @@ Test checklist:
 - [ ] Tap plays a video.
 - [ ] Tap resumes a paused video.
 - [ ] Scroll gesture starting on a video does not unlock it.
+- [ ] Video ends -> does NOT auto-advance to the next video.
 - [ ] Text threads stay static.
 
 ### Tuning the mobile heuristic
@@ -90,6 +116,18 @@ Mobile scroll gestures also fire `touchstart`/`pointerdown`, so approving on
 scroll. The per-element approval + short grace window mitigates this, but if a
 scroll-into-view autoplay sneaks through, adjust `GRACE_MS` downward or gate
 approval on `pointerup`/`touchend`/`click` only. Verify on a real device.
+
+## Development workflow
+
+- Git repo on branch `main`. Commit each meaningful change with a short
+  imperative message (`Add ...`, `Fix ...`).
+- `node --check content.js` — validate JS syntax.
+- `npx web-ext lint` — validate manifest + Android compatibility.
+- `npx web-ext run` (desktop) / `npx web-ext run -t firefox-android ...`
+  (Android) — hot-reload while iterating.
+- The content script is guarded against double injection
+  (`window.__xAutoplayBlockerInstalled`), but after an edit you still must
+  reload the open x.com tab for the new script to take effect.
 
 ## Publish (AMO)
 

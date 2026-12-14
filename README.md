@@ -1,0 +1,80 @@
+# X Autoplay Blocker
+
+A Firefox extension (Manifest V3) that stops X (Twitter) from autoplaying
+videos and auto-advancing to the next video, so your timeline stays calm and
+you watch only what you actually tap.
+
+Works on **Firefox for Android** and desktop Firefox (**128+**).
+
+> Based on ["X com disable autoplay"](https://addons.mozilla.org/en-US/firefox/addon/x-com-disable-autoplay/)
+> by UrCatness (CC BY-NC-SA 4.0).
+
+## Features
+
+- **No timeline autoplay** — videos stay frozen as you scroll; nothing plays
+  until you tap it.
+- **Tap to play / resume** — tapping a video starts it, tapping again pauses,
+  tapping again resumes.
+- **No auto-advance** — when a video ends, it stops. X does not jump to the
+  next video.
+- **Read threads in peace** — text stays static, no motion hijacking your
+  attention.
+
+### Planned
+
+- **Disable video scroll** — stop X's swipe / auto-scroll to the next video
+  ("video scroll") behavior entirely.
+- More to come (e.g. an options/settings toggle).
+
+## Install
+
+*Coming soon on [addons.mozilla.org](https://addons.mozilla.org/) (Android +
+desktop).*
+
+For now, run it locally — see [Development](#development).
+
+## How it works
+
+A content script runs in the page's own "MAIN" world at `document_start` and
+monkey-patches `HTMLMediaElement.prototype.play()` so it only allows playback
+for the specific video you just tapped. A catch-all `play` listener pauses any
+video that starts playing outside a user-started session, and the `ended` event
+is stopped before X can auto-advance.
+
+See [AGENTS.md](AGENTS.md) for full technical details and gotchas.
+
+## Development
+
+Requirements: Node.js, `web-ext`, and (for Android) `adb` platform-tools.
+
+```bash
+# lint (also checks Android compatibility)
+npx web-ext lint
+
+# run on desktop Firefox (hot-reloads on save)
+npx web-ext run
+
+# run on Firefox for Android (phone via USB)
+npx web-ext run -t firefox-android --android-device <device-id> --firefox-apk org.mozilla.firefox_beta
+
+# package for signing
+npx web-ext build
+```
+
+Android device setup: enable **Developer options → USB debugging** on the phone,
+and **Settings → Remote debugging via USB** in Firefox, then connect via USB.
+
+## Project structure
+
+| File | Purpose |
+| --- | --- |
+| `manifest.json` | Extension manifest (MV3) |
+| `content.js` | The autoplay blocker |
+| `icon.svg` | Icon |
+| `LICENSE` | CC BY-NC-SA 4.0 + attribution |
+| `AGENTS.md` | Guidance for AI coding agents |
+
+## License
+
+[CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/).
+Derived from "X com disable autoplay" by UrCatness — see [LICENSE](LICENSE).
