@@ -1,0 +1,119 @@
+# AGENTS.md
+
+Guidance for AI coding agents working in this repository.
+
+## Project
+
+A Firefox WebExtension (Manifest V3) that disables video autoplay on X
+(x.com / twitter.com) by monkey-patching `HTMLMediaElement.prototype.play()`
+so videos only play when the user actually taps/clicks them.
+
+Targets Firefox for Android (and desktop), Firefox 128+.
+
+## Architecture
+
+- Pure content script. No background script, no popup, no options UI.
+- `content.js` runs at `document_start` in `world: "MAIN"` so it can patch the
+  page's own `HTMLMediaElement` prototype. (The isolated world has a *different*
+  prototype object, so patching there would do nothing.)
+- The `play()` patch rejects with `NotAllowedError` (the same DOMException
+  browsers throw when blocking autoplay) unless the specific media element was
+  recently interacted with.
+
+### How the blocker decides to allow playback
+
+1. Interaction events (`pointerdown`, `touchstart`, `mousedown`, `pointerup`,
+   `touchend`, `click`, `keydown`) are captured in the capture phase.
+2. The event target is resolved to a specific `<video>`/`<audio>` element via
+   `closest('video, audio')` and a coordinate hit-test (`document.elementsFromPoint`).
+   This is why the overlay play button works: it sits on top of the `<video>`,
+   so the video appears in the hit-test at the tap point.
+3. The resolved element is "approved" for a short window (`GRACE_MS`) to bridge
+   the tap -> `play()` call. A short global fallback (`FALLBACK_MS`) covers
+   unresolved targets.
+4. When `play()` is allowed, the element is added to a `session` set that lasts
+   until the video ends — so pause/resume and buffering are not mistaken for
+   autoplay.
+5. A capture-phase `play` event listener pauses any media element that starts
+   playing outside a session. This catches native muted `autoplay` (which
+   bypasses the JS `play()` patch) and, combined with the `ended` listener that
+   clears the session, stops X from auto-advancing to the next video once one
+   ends.
+
+## Files
+
+- `manifest.json` — MV3 manifest.
+- `content.js`  — the autoplay blocker.
+- `icon.svg`    — icon (play button behind jail bars).
+- `LICENSE`     — CC BY-NC-SA 4.0 pointer + attribution.
+
+## Critical constraints / gotchas
+
+- `world: "MAIN"` requires Firefox 128+. Keep `strict_min_version >= 128.0` for
+  BOTH `gecko` and `gecko_android`, otherwise the script silently runs in the
+  isolated world and does nothing.
+- `browser_specific_settings.gecko_android` MUST be present or AMO will not
+  list the add-on as Android-compatible.
+- MAIN-world scripts have NO access to WebExtension APIs (`browser.*` /
+  `chrome.*`). Keep `content.js` self-contained.
+- License: CC BY-NC-SA 4.0 (derived from UrCatness's "X com disable autoplay").
+  Public republishing must retain attribution and the same license.
+- `gecko_android.strict_min_version` cannot be `"*"`.
+- Do NOT add an ancestor-walk that approves any container holding a video — it
+  causes false positives (e.g. tapping a tweet's Reply button would unlock that
+  tweet's video). Prefer `closest('video')` + coordinate hit-testing.
+
+## Test (Firefox for Android)
+
+Requires `web-ext` (npm) and `adb` platform-tools.
+
+1. Phone: Developer options -> USB debugging ON.
+   Firefox Beta: Settings -> Remote debugging via USB ON.
+2. Run and iterate (auto-reloads on save):
+   ```
+   web-ext run -t firefox-android --android-device <id> --firefox-apk org.mozilla.firefox_beta
+   ```
+3. Debug console: desktop Firefox -> `about:debugging` -> Enable USB Devices ->
+   Connect -> Inspect.
+
+Test checklist:
+- [ ] Timeline videos do not autoplay on scroll.
+- [ ] Tap plays a video.
+- [ ] Tap resumes a paused video.
+- [ ] Scroll gesture starting on a video does not unlock it.
+- [ ] Text threads stay static.
+
+### Tuning the mobile heuristic
+
+Mobile scroll gestures also fire `touchstart`/`pointerdown`, so approving on
+"down" events can in principle unlock the video under the finger during a
+scroll. The per-element approval + short grace window mitigates this, but if a
+scroll-into-view autoplay sneaks through, adjust `GRACE_MS` downward or gate
+approval on `pointerup`/`touchend`/`click` only. Verify on a real device.
+
+## Publish (AMO)
+
+Before submitting:
+1. Set a unique `gecko.id` you control (currently a placeholder).
+2. Pick a distinct display name so it is not confused with the original.
+3. Keep the CC BY-NC-SA 4.0 license + attribution to UrCatness.
+
+Then:
+1. `web-ext lint` (checks Android-incompatible keys/APIs).
+2. `web-ext sign` / AMO developer hub -> public listing.
+
+### Known benign lint warnings
+
+`web-ext lint` reports `KEY_FIREFOX_UNSUPPORTED_BY_MIN_VERSION` /
+`KEY_FIREFOX_ANDROID_UNSUPPORTED_BY_MIN_VERSION` for
+`data_collection_permissions`, because that key is only *recognized* by Firefox
+140 (desktop) / 142 (Android), while we set `strict_min_version: 128` to keep
+the extension working as broadly as possible. This is intentional:
+
+- `data_collection_permissions` is REQUIRED by AMO for new submissions (since
+  Nov 2025), so it must stay in the manifest.
+- On Firefox 128–139 it is simply ignored (it is declarative metadata, not a
+  functional API), so the extension still works.
+
+Do not "fix" the warning by bumping `strict_min_version` to 140/142 — that
+would needlessly drop Firefox 128–141 users.

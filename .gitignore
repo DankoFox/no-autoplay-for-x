@@ -1,0 +1,10 @@
+# Node / tooling
+node_modules/
+
+# web-ext build output
+web-ext-artifacts/
+*.xpi
+
+# OS cruft
+.DS_Store
+Thumbs.db

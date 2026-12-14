@@ -1,0 +1,44 @@
+<svg width="96" height="96" viewBox="0 0 96 96" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <!-- Rounded Container Shape -->
+    <rect id="shape" width="96" height="96" rx="18" />
+  </defs>
+
+  <g clip-path="url(#shape)">
+    
+    <!-- 1. Background (Light Gray) -->
+    <rect width="96" height="96" fill="#b5b5b5"/>
+    
+    <!-- 2. The Prisoner (Play Button) 
+         White Fill + 2px Dark Grey Stroke for contrast -->
+    <path d="M 28 22 L 76 48 L 28 74 Z" 
+          fill="#FFFFFF" 
+          stroke="#4a4a4a" 
+          stroke-width="2"/>
+
+    <!-- 3. The Jail Bars (Black) -->
+    <g fill="#000000">
+        <!-- Top Horizontal Bar -->
+        <rect x="0" y="0" width="96" height="10"/>
+
+        <!-- Vertical Bars (12 Total: Edges + 10 Middle) 
+             Width: 3px. Gap step: ~8.45px -->
+        <rect x="0"     y="0" width="3" height="96"/>
+        <rect x="8.45"  y="0" width="3" height="96"/>
+        <rect x="16.91" y="0" width="3" height="96"/>
+        <rect x="25.36" y="0" width="3" height="96"/>
+        <rect x="33.82" y="0" width="3" height="96"/>
+        <rect x="42.27" y="0" width="3" height="96"/>
+        <rect x="50.73" y="0" width="3" height="96"/>
+        <rect x="59.18" y="0" width="3" height="96"/>
+        <rect x="67.64" y="0" width="3" height="96"/>
+        <rect x="76.09" y="0" width="3" height="96"/>
+        <rect x="84.55" y="0" width="3" height="96"/>
+        <rect x="93"    y="0" width="3" height="96"/>
+
+        <!-- Bottom Horizontal Bar -->
+        <rect x="0" y="86" width="96" height="10"/>
+    </g>
+    
+  </g>
+</svg>
