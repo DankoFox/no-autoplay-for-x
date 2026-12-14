@@ -6,6 +6,7 @@ export default {
         'store/**',
         'twitter_new_svg.svg', // raw icon-generator output
         'AGENTS.md',           // developer documentation
+        'STORE.md',            // AMO listing copy
         'web-ext-artifacts/**',
         'web-ext-config.mjs',
     ],
