@@ -8,3 +8,6 @@ web-ext-artifacts/
 # OS cruft
 .DS_Store
 Thumbs.db
+
+# Logs
+*.log
